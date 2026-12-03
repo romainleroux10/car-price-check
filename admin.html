@@ -163,7 +163,7 @@ td select { padding: 4px 8px; font-size: .85rem; }
   var VERDICT = { good: 'Bon prix', mid: 'Dans la moyenne', bad: 'À négocier' };
   var TABLES = {
     simulations: { label: 'Simulations', cols: [
-      ['created_at', 'Date', 'date'], ['brand', 'Marque'], ['model', 'Modèle'], ['province', 'Province'],
+      ['created_at', 'Date', 'date'], ['condition', 'État', 'cond'], ['brand', 'Marque'], ['model', 'Modèle'], ['car_year', 'Année'], ['mileage', 'Km', 'km'], ['province', 'Province'],
       ['net_price', 'Tarif', 'eur'], ['list_price', 'Catalogue', 'eur'], ['discount_pct', 'Remise %', 'pct'],
       ['verdict', 'Verdict', 'verdict'], ['trade_in', 'Reprise', 'bool'], ['utm', 'Source']] },
     broker_leads: { label: 'Leads courtiers', statuses: ['nouveau', 'transmis', 'contacte', 'converti', 'perdu'], cols: [
@@ -331,6 +331,8 @@ td select { padding: 4px 8px; font-size: .85rem; }
     else if (kind === 'verdict') { if (v) td.appendChild(h('span', { cls: 'pill ' + v, text: VERDICT[v] })); }
     else if (kind === 'pref') td.textContent = v === 'tel' ? 'Téléphone' : 'E-mail';
     else if (kind === 'kind') td.textContent = v === 'invoice' ? 'Facture' : 'Offre';
+    else if (kind === 'cond') td.textContent = v === 'used' ? 'Occasion' : 'Neuve';
+    else if (kind === 'km') { td.className = 'num'; td.textContent = v == null ? '' : nf.format(v); }
     else if (kind === 'list') td.textContent = (v || []).join(', ');
     else if (kind === 'status') {
       var sel = h('select', { 'aria-label': 'Statut' });

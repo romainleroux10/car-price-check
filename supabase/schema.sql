@@ -49,7 +49,10 @@ create table if not exists public.simulations (
   discount_pct numeric(5,2),
   market_source text not null default 'exemple' check (market_source in ('exemple', 'reel')),
   referrer text check (referrer is null or char_length(referrer) <= 300),
-  utm text check (utm is null or char_length(utm) <= 300)
+  utm text check (utm is null or char_length(utm) <= 300),
+  condition text not null default 'new' check (condition in ('new', 'used')),
+  car_year int check (car_year is null or car_year between 1990 and 2030),
+  mileage int check (mileage is null or (mileage >= 0 and mileage < 2000000))
 );
 
 -- ---------------------------------------------------------------------------

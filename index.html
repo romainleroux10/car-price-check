@@ -48,6 +48,7 @@
   --mint: #4fd3a0; --mint-soft: #173a2f; --red: #ff7b7f; --red-soft: #3e1c22; --coral: #ff8a7f; --warn: #f3a165; --ad: #141e37; --bar-good: #2c6a54; --bar-bad: #7b3b42; --you-good: #7ff0c2; --you-bad: #ffa3a8; color-scheme: dark;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { background: var(--sky); color: var(--ink); font-family: var(--body); font-size: 16.5px; line-height: 1.6; }
 .wrap { max-width: 1140px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 h1, h2, h3 { font-family: var(--display); line-height: 1.08; text-wrap: balance; margin: 0; }
@@ -139,6 +140,8 @@ form.contrib { padding: 30px; display: flex; flex-direction: column; gap: 16px; 
 .seg { display: flex; gap: 8px; flex-wrap: wrap; }
 .seg label { border: 2px solid var(--line); border-radius: 999px; padding: 8px 16px; display: flex; gap: 8px; align-items: center; cursor: pointer; }
 .seg label:has(input:checked) { border-color: var(--brand); background: var(--brand-soft); }
+form.check .cond { grid-column: 1 / -1; }
+form.check .cond label { font-size: 1rem; font-weight: 700; padding: 10px 20px; }
 .drop { border: 2px dashed var(--brand); background: var(--brand-soft); border-radius: 20px; padding: 26px; text-align: center; display: flex; flex-direction: column; gap: 8px; align-items: center; cursor: pointer; }
 .drop svg { width: 34px; height: 34px; }
 .drop input { max-width: 100%; }
@@ -357,6 +360,10 @@ footer a { color: #c9d2e8; }
       <form class="check card" id="check" novalidate>
         <h2>Vérifiez votre tarif</h2>
         <p class="sub">Recopiez les informations de votre offre ou de votre bon de commande. Les valeurs affichées sont un exemple.</p>
+        <div class="seg cond" role="radiogroup" aria-label="Type de voiture">
+          <label><input type="radio" name="cond" id="c-new" value="new" checked> Voiture neuve</label>
+          <label><input type="radio" name="cond" id="c-used" value="used"> Voiture d'occasion</label>
+        </div>
         <div class="field">
           <label for="c-brand">Marque</label>
           <input id="c-brand" type="text" value="Peugeot" autocomplete="off">
@@ -377,7 +384,15 @@ footer a { color: #c9d2e8; }
           <input id="c-net" class="num" type="number" inputmode="decimal" min="0" step="10" value="37490">
           <span class="hint">Le prix que vous payez, en € TVAC, avant reprise</span>
         </div>
-        <div class="field">
+        <div class="field used-only" hidden>
+          <label for="c-year">Année de première immatriculation</label>
+          <input id="c-year" class="num" type="number" inputmode="numeric" min="1990" max="2030" step="1" placeholder="2021">
+        </div>
+        <div class="field used-only" hidden>
+          <label for="c-km">Kilométrage</label>
+          <input id="c-km" class="num" type="number" inputmode="numeric" min="0" step="1000" placeholder="45000">
+        </div>
+        <div class="field new-only">
           <label for="c-list">Prix catalogue <span class="muted">(si vous le connaissez)</span></label>
           <input id="c-list" class="num" type="number" inputmode="decimal" min="0" step="10" value="41250">
           <span class="hint">Pour calculer aussi votre remise</span>
@@ -679,7 +694,15 @@ footer a { color: #c9d2e8; }
   var FAIL = 'L\'envoi n\'a pas abouti. Vérifiez votre connexion et réessayez.';
   var DEMO = ' (mode démo : base non configurée, rien n\'a été envoyé)';
   var EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-  function carLabel() { return current ? (current.brand + ' ' + current.model).trim() : null; }
+  function carLabel() { return current ? (current.brand + ' ' + current.model).trim() + (current.used ? ' (occasion)' : '') : null; }
+  // Saves a simulation with the new/used fields; if the database has not been updated yet, saves it without them.
+  function saveSim(row, extra) {
+    var full = Object.assign({}, row, extra);
+    return save('simulations', full).catch(function (x) {
+      if (x && (x.code === 'PGRST204' || /column/i.test(x.message || ''))) return save('simulations', row);
+      throw x;
+    });
+  }
   function qs(name) { try { return new URLSearchParams(location.search).get(name); } catch (e) { return null; } }
 
   function show(name) {
@@ -758,14 +781,28 @@ footer a { color: #c9d2e8; }
     }
   }
 
+  function isUsed() { return $('c-used').checked; }
+  function condToggle() {
+    var used = isUsed();
+    document.querySelectorAll('#check .used-only').forEach(function (e) { e.hidden = !used; });
+    document.querySelectorAll('#check .new-only').forEach(function (e) { e.hidden = used; });
+  }
+  $('c-new').addEventListener('change', condToggle);
+  $('c-used').addEventListener('change', condToggle);
+  function usedLine() {
+    if (!isUsed()) return '';
+    var y = parseInt($('c-year').value, 10), km = parseInt($('c-km').value, 10);
+    return ' · occasion' + (y > 0 ? ' ' + y : '') + (km >= 0 ? ' · ' + fmt.format(km) + ' km' : '');
+  }
+
   function renderResult() {
     var net = parseFloat($('c-net').value);
-    var listIn = parseFloat($('c-list').value);
+    var listIn = isUsed() ? NaN : parseFloat($('c-list').value);
     var hasList = listIn > 0;
     var list = hasList ? listIn : net / (1 - EX_DISC);
     var mean = list * (1 - EX_DISC), sd = list * EX_SD;
     var share = cdf(net, mean, sd);
-    $('r-car').textContent = ($('c-brand').value + ' ' + $('c-model').value).trim() + ' · ' + $('c-prov').value;
+    $('r-car').textContent = ($('c-brand').value + ' ' + $('c-model').value).trim() + usedLine() + ' · ' + $('c-prov').value;
     $('r-price').textContent = eur(net);
     var st = $('r-stamp'), pos = $('r-pos'), diff = Math.abs(net - mean);
     var less = Math.round(share * 100), more = 100 - less;
@@ -813,12 +850,18 @@ footer a { color: #c9d2e8; }
     }
     err.hidden = true;
     var out = renderResult();
-    var listIn = parseFloat($('c-list').value);
-    current = { id: uuid(), brand: $('c-brand').value.trim().slice(0, 60), model: $('c-model').value.trim().slice(0, 120), province: $('c-prov').value, net: net };
+    var listIn = isUsed() ? NaN : parseFloat($('c-list').value);
+    var yr = parseInt($('c-year').value, 10), km = parseInt($('c-km').value, 10);
+    current = { id: uuid(), brand: $('c-brand').value.trim().slice(0, 60), model: $('c-model').value.trim().slice(0, 120), province: $('c-prov').value, net: net, used: isUsed() };
     resetLeadForms();
     var utm = ['utm_source', 'utm_medium', 'utm_campaign'].map(function (k) { return qs(k); }).filter(Boolean).join(' / ');
     var sim = current;
-    save('simulations', {
+    var extra = {
+      condition: sim.used ? 'used' : 'new',
+      car_year: sim.used && yr >= 1990 && yr <= 2030 ? yr : null,
+      mileage: sim.used && km >= 0 && km < 2000000 ? km : null
+    };
+    saveSim({
       id: sim.id, visitor_id: visitorId, brand: sim.brand, model: sim.model, province: sim.province,
       net_price: Math.round(net * 100) / 100, list_price: listIn > 0 ? Math.round(listIn * 100) / 100 : null,
       trade_in: $('c-tradein').value === 'yes', market_mean: Math.round(out.mean * 100) / 100,
@@ -826,7 +869,7 @@ footer a { color: #c9d2e8; }
       discount_pct: out.discount == null ? null : Math.round(out.discount * 100) / 100,
       market_source: MK.source === 'reel' ? 'reel' : 'exemple',
       referrer: document.referrer ? document.referrer.slice(0, 300) : null, utm: utm ? utm.slice(0, 300) : null
-    }).catch(function (x) { console.warn('[Car Price Check] simulation non enregistrée', x); sim.id = null; });
+    }, extra).catch(function (x) { console.warn('[Car Price Check] simulation non enregistrée', x); sim.id = null; });
     show('wait');
     var dur = reduce ? 1500 : 5000, bar = $('wait-bar'), start = performance.now();
     ['ws1', 'ws2', 'ws3'].forEach(function (id) { $(id).className = ''; });
