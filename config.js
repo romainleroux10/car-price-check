@@ -23,7 +23,7 @@ window.CPC_CONFIG = {
   // client : votre identifiant éditeur (AdSense > Compte > Informations sur le compte), ex. 'ca-pub-1234567890123456'.
   // slots : l'identifiant de chaque bloc d'annonces créé dans AdSense > Annonces > Par bloc d'annonces (que des chiffres).
   adsense: {
-    client: '',
+    client: 'ca-pub-5036167047573862',
     slots: {
       home: '',  // bandeau de la page d'accueil
       wait: '',  // les 3 tuiles de l'écran d'attente

@@ -279,6 +279,7 @@ footer a { color: #c9d2e8; }
   @keyframes lane { to { transform: translateX(-60px); } }
 }
 </style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5036167047573862" crossorigin="anonymous"></script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="config.js"></script>
 </head>
@@ -721,7 +722,7 @@ footer a { color: #c9d2e8; }
   // Otherwise the example ads stay in place. Units are filled only once their screen is visible.
   var ADS = CFG.adsense || {};
   var adsOn = /^ca-pub-\d{10,20}$/.test(ADS.client || '');
-  if (adsOn) {
+  if (adsOn && !document.querySelector('script[src*="adsbygoogle.js"]')) {
     var sc = document.createElement('script');
     sc.async = true; sc.crossOrigin = 'anonymous';
     sc.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(ADS.client);
