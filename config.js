@@ -17,5 +17,17 @@ window.CPC_CONFIG = {
 
   // Version des textes de consentement, enregistrée avec chaque lead (preuve RGPD).
   // À changer à chaque modification d'une case à cocher.
-  consentVersion: '2026-11-24'
+  consentVersion: '2026-11-24',
+
+  // Google AdSense. Laissez vide tant que Google n'a pas validé le site : les annonces d'exemple restent affichées.
+  // client : votre identifiant éditeur (AdSense > Compte > Informations sur le compte), ex. 'ca-pub-1234567890123456'.
+  // slots : l'identifiant de chaque bloc d'annonces créé dans AdSense > Annonces > Par bloc d'annonces (que des chiffres).
+  adsense: {
+    client: '',
+    slots: {
+      home: '',  // bandeau de la page d'accueil
+      wait: '',  // les 3 tuiles de l'écran d'attente
+      side: ''   // les 2 tuiles à côté du résultat
+    }
+  }
 };

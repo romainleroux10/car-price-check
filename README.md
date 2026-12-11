@@ -61,6 +61,15 @@ Tant que `config.js` est vide, le site fonctionne en **mode démo** et n'envoie 
 - **Documents** : « Ouvrir » crée un lien valable 2 minutes et passe le partage en « lu ». « Supprimer » efface le fichier, comme le site le promet (« votre document est supprimé après lecture »).
 - **Export CSV** : par onglet. Il s'ouvre dans Excel avec le séparateur `;`.
 
+## Publicités Google AdSense
+
+1. Créez un compte sur adsense.google.com avec le site `carpricecheck.be`, puis attendez la validation de Google.
+2. Dans **Confidentialité et messages**, activez le message de consentement RGPD de Google (obligatoire en Europe).
+3. Dans `ads.txt`, remplacez `pub-0000000000000000` par votre identifiant et retirez le `#`.
+4. Créez trois blocs d'annonces « Display » (accueil, attente, résultat) et collez votre identifiant `ca-pub-…` et les numéros des blocs dans `config.js > adsense`.
+
+Tant que `config.js > adsense` est vide, les annonces d'exemple restent affichées.
+
 ## À faire avant d'ouvrir au public
 
 - [ ] Remplacer les chiffres d'exemple du marché (`config.js > market`) par de vrais chiffres issus des factures, puis passer `source` à `'reel'` et retirer les mentions « Exemple illustratif ».

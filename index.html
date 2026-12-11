@@ -165,6 +165,9 @@ form.check .cond label { font-size: 1rem; font-weight: 700; padding: 10px 20px; 
 .progress span { display: block; height: 100%; width: 0; background: var(--brand); border-radius: 999px; }
 .wait-steps { display: flex; flex-direction: column; gap: 4px; color: var(--muted); }
 .wait-steps .on { color: var(--ink); font-weight: 700; }
+.ads-live { min-width: 0; }
+.ads-live .tag { display: inline-block; margin-bottom: 6px; }
+.ads-live ins { display: block; min-height: 100px; }
 .ad-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; width: 100%; text-align: left; }
 .ad-tile { background: var(--card); border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; box-shadow: 0 12px 30px rgba(27,36,64,.08); }
 .ad-tile .visual { aspect-ratio: 16 / 9; max-width: 100%; position: relative; overflow: hidden; background: linear-gradient(135deg, var(--g1), var(--g2)); color: var(--g3, #ffffff); }
@@ -410,7 +413,7 @@ footer a { color: #c9d2e8; }
   </section>
 
   <div class="wrap" style="padding-block: 40px 0">
-    <aside class="ad" aria-label="Publicité">
+    <aside class="ad" aria-label="Publicité" data-ad="home">
       <span class="tag">Publicité</span>
       <div class="body">
         <strong>Votre nouvelle voiture arrive bientôt&nbsp;?</strong>
@@ -525,15 +528,15 @@ footer a { color: #c9d2e8; }
     </div>
 
     <div class="ad-grid">
-      <article class="ad-tile" style="--g1:#0f2c6b;--g2:#3a7bfd;--g3:#e9eef7">
+      <article class="ad-tile" data-ad="wait" style="--g1:#0f2c6b;--g2:#3a7bfd;--g3:#e9eef7">
         <div class="visual"><span class="tag">Publicité</span><span class="headline">Le SUV électrique qui change tout</span><svg aria-hidden="true"><use href="#car-suv"/></svg></div>
         <div class="txt"><span class="kicker">Exemple d'annonce constructeur</span><span>Essai gratuit chez un concessionnaire près de chez vous.</span><div class="ad-foot"><span class="price">dès 349 €<small>/mois</small></span><a class="btn small" href="#pros">Découvrir</a></div></div>
       </article>
-      <article class="ad-tile" style="--g1:#ff7a59;--g2:#ffc93c;--g3:#c81e3a">
+      <article class="ad-tile" data-ad="wait" style="--g1:#ff7a59;--g2:#ffc93c;--g3:#c81e3a">
         <div class="visual"><span class="tag">Publicité</span><span class="headline">Citadine hybride, offre de lancement</span><svg aria-hidden="true"><use href="#car-city"/></svg></div>
         <div class="txt"><span class="kicker">Exemple d'annonce constructeur</span><span>Garantie 7 ans et entretien inclus pendant 3 ans.</span><div class="ad-foot"><span class="price">dès 19 990 €</span><a class="btn small" href="#pros">Découvrir</a></div></div>
       </article>
-      <article class="ad-tile" style="--g1:#0b5d4b;--g2:#2fbf8f;--g3:#f1f5f9">
+      <article class="ad-tile" data-ad="wait" style="--g1:#0b5d4b;--g2:#2fbf8f;--g3:#f1f5f9">
         <div class="visual"><span class="tag">Publicité</span><span class="headline">Le break familial, tout compris</span><svg aria-hidden="true"><use href="#car-wagon"/></svg></div>
         <div class="txt"><span class="kicker">Exemple d'annonce constructeur</span><span>Leasing privé : assurance, entretien et pneus compris.</span><div class="ad-foot"><span class="price">dès 459 €<small>/mois</small></span><a class="btn small" href="#pros">Découvrir</a></div></div>
       </article>
@@ -612,11 +615,11 @@ footer a { color: #c9d2e8; }
             </form>
           </div>
         </article>
-        <article class="ad-tile" style="--g1:#1b2440;--g2:#475a8f;--g3:#e8eefc">
+        <article class="ad-tile" data-ad="side" style="--g1:#1b2440;--g2:#475a8f;--g3:#e8eefc">
           <div class="visual"><span class="tag">Publicité</span><span class="headline">Même budget, autre choix</span><svg aria-hidden="true"><use href="#car-suv"/></svg></div>
           <div class="txt"><span class="kicker">Exemple d'annonce constructeur</span><span>Une alternative dans le même segment, au même prix.</span><div class="ad-foot"><span class="price">dès 36 900 €</span><a class="btn small" href="#pros">Voir l'offre</a></div></div>
         </article>
-        <article class="ad-tile" style="--g1:#ffb703;--g2:#fb8500;--g3:#1b2440">
+        <article class="ad-tile" data-ad="side" style="--g1:#ffb703;--g2:#fb8500;--g3:#1b2440">
           <div class="visual"><span class="tag">Publicité</span><span class="headline">Votre borne de recharge installée</span><svg aria-hidden="true"><use href="#car-city"/></svg></div>
           <div class="txt"><span class="kicker">Exemple d'annonce générale</span><span>Recharge à domicile, pneus, entretien.</span><div class="ad-foot"><span class="price">dès 990 €</span><a class="btn small" href="#pros">En savoir plus</a></div></div>
         </article>
@@ -648,6 +651,7 @@ footer a { color: #c9d2e8; }
         <li><a href="#pros">Mentions légales</a></li>
         <li><a href="confidentialite.html">Politique de confidentialité</a></li>
         <li><a href="confidentialite.html#cookies">Cookies</a></li>
+        <li><a href="#" id="privacy-settings">Paramètres de confidentialité</a></li>
         <li><a href="#comment" data-home>Notre méthode</a></li>
       </ul>
     </div>
@@ -710,6 +714,38 @@ footer a { color: #c9d2e8; }
     $('screen-wait').hidden = name !== 'wait';
     $('screen-res').hidden = name !== 'res';
     window.scrollTo(0, 0);
+    fillAds($('screen-' + name));
+  }
+
+  // ---- Google AdSense: active only when config.js gives a publisher id and a slot id per placement.
+  // Otherwise the example ads stay in place. Units are filled only once their screen is visible.
+  var ADS = CFG.adsense || {};
+  var adsOn = /^ca-pub-\d{10,20}$/.test(ADS.client || '');
+  if (adsOn) {
+    var sc = document.createElement('script');
+    sc.async = true; sc.crossOrigin = 'anonymous';
+    sc.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(ADS.client);
+    document.head.appendChild(sc);
+  }
+  function fillAds(root) {
+    if (!adsOn || !root) return;
+    root.querySelectorAll('[data-ad]').forEach(function (box) {
+      if (box.dataset.filled) return;
+      var slot = (ADS.slots || {})[box.dataset.ad];
+      if (!/^\d{6,20}$/.test(slot || '')) return;
+      box.dataset.filled = '1';
+      var wrap = document.createElement('div'); wrap.className = 'ads-live';
+      var tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = 'Publicité';
+      var ins = document.createElement('ins');
+      ins.className = 'adsbygoogle';
+      ins.setAttribute('data-ad-client', ADS.client);
+      ins.setAttribute('data-ad-slot', slot);
+      ins.setAttribute('data-ad-format', 'auto');
+      ins.setAttribute('data-full-width-responsive', 'true');
+      wrap.appendChild(tag); wrap.appendChild(ins);
+      box.replaceWith(wrap);
+      try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) { console.warn(e); }
+    });
   }
   function goHome(anchor) {
     timers.forEach(clearTimeout); timers = [];
@@ -984,6 +1020,14 @@ footer a { color: #c9d2e8; }
       $('done').hidden = false; btn.hidden = true;
     }).catch(function (x) { console.warn(x); err.textContent = FAIL; err.hidden = false; })
       .then(function () { busy(btn, false); });
+  });
+
+  fillAds($('screen-home'));
+  // Reopens Google's consent message (provided by AdSense "Confidentialité et messages").
+  $('privacy-settings').addEventListener('click', function (e) {
+    e.preventDefault();
+    window.googlefc = window.googlefc || {}; googlefc.callbackQueue = googlefc.callbackQueue || [];
+    googlefc.callbackQueue.push(function () { googlefc.showRevocationMessage(); });
   });
 })();
 </script>
