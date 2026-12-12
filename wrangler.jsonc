@@ -1,0 +1,10 @@
+// Déploiement sur Cloudflare (Workers, fichiers statiques). Aucune étape de build.
+{
+  "name": "car-price-check",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  }
+}
