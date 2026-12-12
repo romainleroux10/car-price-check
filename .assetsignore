@@ -5,3 +5,6 @@ wrangler.jsonc
 netlify.toml
 README.md
 supabase
+.git/
+.wrangler/
+node_modules/
